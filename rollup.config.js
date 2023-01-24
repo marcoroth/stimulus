@@ -45,5 +45,19 @@ export default [
         compress: true
       })
     ]
-  }
+  },
+  {
+    input: "src/core/controller.ts",
+    output: {
+      file: "dist/controller.js",
+      format: "es",
+      banner,
+      sourcemap: true
+    },
+    context: "window",
+    plugins: [
+      resolve(),
+      typescript()
+    ]
+  },
 ]
