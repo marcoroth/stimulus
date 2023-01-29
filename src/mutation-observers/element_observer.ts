@@ -4,26 +4,29 @@ export interface ElementObserverDelegate {
 
   elementMatched?(element: Element): void
   elementUnmatched?(element: Element): void
-  elementAttributeChange?(element: Element, attributeName: string): void
+  elementAttributeChanged?(element: Element, attributeName: string, details: object): void
 }
 
 export class ElementObserver {
   element: Element
   started: boolean
 
-  private delegate: ElementObserverDelegate
   private elements: Set<Element>
-  private mutationObserver: MutationObserver
-  private mutationObserverInit = {
+
+  protected details: object
+  protected delegate: ElementObserverDelegate
+  protected mutationObserver: MutationObserver
+  protected mutationObserverInit: MutationObserverInit = {
     attributes: true,
     childList: true,
     subtree: true,
   }
 
-  constructor(element: Element, delegate: ElementObserverDelegate) {
+  constructor(element: Element, delegate: ElementObserverDelegate, details: object = {}) {
     this.element = element
     this.started = false
     this.delegate = delegate
+    this.details = details
 
     this.elements = new Set()
     this.mutationObserver = new MutationObserver((mutations) => this.processMutations(mutations))
@@ -85,7 +88,7 @@ export class ElementObserver {
     }
   }
 
-  private processMutation(mutation: MutationRecord) {
+  protected processMutation(mutation: MutationRecord) {
     if (mutation.type == "attributes") {
       this.processAttributeChanged(mutation.target as Element, mutation.attributeName!)
     } else if (mutation.type == "childList") {
@@ -94,10 +97,10 @@ export class ElementObserver {
     }
   }
 
-  private processAttributeChanged(element: Element, attributeName: string) {
+  protected processAttributeChanged(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
-      if (this.delegate.elementAttributeChange && this.matchElement(element)) {
-        this.delegate.elementAttributeChange(element, attributeName)
+      if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
+        this.delegate.elementAttributeChanged(element, attributeName, this.details)
       } else {
         this.removeElement(element)
       }
@@ -126,11 +129,11 @@ export class ElementObserver {
 
   // Element matching
 
-  private matchElement(element: Element): boolean {
+  protected matchElement(element: Element): boolean {
     return this.delegate.matchElement(element)
   }
 
-  private matchElementsInTree(tree: Element = this.element): Element[] {
+  protected matchElementsInTree(tree: Element = this.element): Element[] {
     return this.delegate.matchElementsInTree(tree)
   }
 

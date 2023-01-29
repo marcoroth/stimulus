@@ -71,7 +71,7 @@ export class AttributeObserver implements ElementObserverDelegate {
     }
   }
 
-  elementAttributeChange(element: Element, attributeName: string) {
+  elementAttributeChanged(element: Element, attributeName: string) {
     if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
       this.delegate.elementAttributeValueChanged(element, attributeName)
     }

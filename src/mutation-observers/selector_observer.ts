@@ -112,7 +112,7 @@ export class SelectorObserver implements ElementObserverDelegate {
     }
   }
 
-  elementAttributeChange(element: Element, _attributeName: string) {
+  elementAttributeChanged(element: Element, _attributeName: string) {
     const { selector } = this
 
     if (selector) {

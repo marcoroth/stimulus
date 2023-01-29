@@ -124,7 +124,15 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
     }
   }
 
-  // Element Attributes Delegate
+  // Element Attributes observer delegate
+
+  matchElement(element: Element): boolean {
+    return element === this.context.element
+  }
+
+  matchElementsInTree(tree: Element): Element[] {
+    return this.matchElement(tree) ? [tree] : []
+  }
 
   elementAttributeAdded(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
     this.setupSelectorObserverForOutlet(outletName)
@@ -178,10 +186,6 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   private selector(outletName: string) {
     return this.scope.outlets.getSelectorForOutletName(outletName)
   }
-
-  // private outletAttributeFor(outletName: string) {
-  //   return this.context.schema.outletAttributeForScope(this.identifier, outletName)
-  // }
 
   private get outletDependencies() {
     const dependencies = new Multimap<string, string>()
