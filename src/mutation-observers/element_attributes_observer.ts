@@ -54,4 +54,14 @@ export class ElementAttributesObserver extends ElementObserver {
       this.delegate.elementAttributeRemoved(element, attributeName, { ...this.details, oldValue })
     }
   }
+
+  // Element matching for ElementObserver
+
+  matchElement(element: Element): boolean {
+    return element === this.element && super.matchElement(element)
+  }
+
+  matchElementsInTree(tree: Element): Element[] {
+    return this.matchElement(tree) ? [tree] : []
+  }
 }
