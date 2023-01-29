@@ -308,6 +308,25 @@ export default class OutletTests extends ControllerTestCase(OutletController) {
     this.assert.ok(gamma2.classList.contains("connected"), `expected "${gamma2.className}" to contain "connected"`)
   }
 
+  async "test outlet connect callback doesn't get trigged when any attribute gets added to the controller element"() {
+    this.assert.equal(this.controller.alphaOutletConnectedCallCountValue, 2)
+    this.assert.equal(this.controller.betaOutletConnectedCallCountValue, 2)
+    this.assert.equal(this.controller.gammaOutletConnectedCallCountValue, 0)
+    this.assert.equal(this.controller.namespacedEpsilonOutletConnectedCallCountValue, 2)
+
+    await this.setAttribute(this.controller.element, "data-some-random-attribute", "#alpha1")
+
+    this.assert.equal(this.controller.alphaOutletConnectedCallCountValue, 2)
+    this.assert.equal(this.controller.betaOutletConnectedCallCountValue, 2)
+    this.assert.equal(this.controller.gammaOutletConnectedCallCountValue, 0)
+    this.assert.equal(this.controller.namespacedEpsilonOutletConnectedCallCountValue, 2)
+
+    this.assert.equal(this.controller.alphaOutletDisconnectedCallCountValue, 0)
+    this.assert.equal(this.controller.betaOutletDisconnectedCallCountValue, 0)
+    this.assert.equal(this.controller.gammaOutletDisconnectedCallCountValue, 0)
+    this.assert.equal(this.controller.namespacedEpsilonOutletDisconnectedCallCountValue, 0)
+  }
+
   async "test outlet connect callback when the controlled element's outlet attribute is changed"() {
     const alpha1 = this.findElement("#alpha1")
     const alpha2 = this.findElement("#alpha2")
