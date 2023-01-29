@@ -1,4 +1,4 @@
-import { AttributeObserver, AttributeObserverDelegate } from "./attribute_observer"
+// import { AttributeObserver, AttributeObserverDelegate } from "./attribute_observer"
 import { ElementObserver, ElementObserverDelegate } from "./element_observer"
 import { Multimap } from "../multimap"
 
@@ -8,9 +8,9 @@ export interface SelectorObserverDelegate {
   selectorMatchElement?(element: Element, details: object): boolean
 }
 
-export class SelectorObserver implements ElementObserverDelegate, AttributeObserverDelegate {
+export class SelectorObserver implements ElementObserverDelegate {
   private readonly elementObserver: ElementObserver
-  private readonly attributeObserver: AttributeObserver
+  // private readonly attributeObserver: AttributeObserver
   private readonly delegate: SelectorObserverDelegate
   private readonly matchesByElement: Multimap<string, Element>
   private readonly details: object
@@ -19,8 +19,8 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
   constructor(element: Element, selector: string, delegate: SelectorObserverDelegate, details: object) {
     this.details = details
     this.selector = selector
-    this.attributeObserver = new AttributeObserver(element, "data-controller", this)
-    this.elementObserver = new ElementObserver(document.body, this)
+    // this.attributeObserver = new AttributeObserver(element, "data-controller", this)
+    this.elementObserver = new ElementObserver(element, this)
     this.delegate = delegate
     this.matchesByElement = new Multimap()
   }
@@ -31,7 +31,7 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
 
   start() {
     this.elementObserver.start()
-    this.attributeObserver.start()
+    // this.attributeObserver.start()
   }
 
   pause(callback: () => void) {
@@ -40,19 +40,19 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
 
   stop() {
     this.elementObserver.stop()
-    this.attributeObserver.stop()
+    // this.attributeObserver.stop()
   }
 
   refresh() {
     this.elementObserver.refresh()
-    this.attributeObserver.refresh()
+    // this.attributeObserver.refresh()
   }
 
   // Attribute observer delegate
 
   elementMatchedAttribute(_controllerElement: Element) {
     this.elementObserver.refresh()
-    this.attributeObserver.refresh()
+    // this.attributeObserver.refresh()
   }
 
   elementUnmatchedAttribute() {
@@ -106,8 +106,6 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
   elementMatched(element: Element) {
     const { selector } = this
 
-    // console.log("elementMatched", element)
-
     if (selector) {
       this.selectorMatched(element, selector)
     }
@@ -115,8 +113,6 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
 
   elementUnmatched(element: Element) {
     const { selector } = this
-
-    // console.log("elementUnmatched", element)
 
     if (selector) {
       this.selectorUnmatched(element, selector)
@@ -126,11 +122,6 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
   elementAttributeAdded(element: Element, _attributeName: string) {
     const { selector } = this
 
-    console.log("elementAttributeChanged", _attributeName)
-
-
-    // this.elementObserver.refresh()
-
     if (selector) {
       const matches = this.matchElement(element)
       const matchedBefore = this.matchesByElement.has(selector, element)
@@ -139,8 +130,6 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
         this.selectorMatched(element, selector)
       } else if (!matches && matchedBefore) {
         this.selectorUnmatched(element, selector)
-      } else {
-        // throw new Error("elementAttributeAdded")
       }
     }
   }
@@ -148,9 +137,6 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
   elementAttributeChanged(element: Element, _attributeName: string) {
     const { selector } = this
 
-    console.log("elementAttributeChanged", _attributeName)
-
-    // this.elementObserver.refresh()
 
     if (selector) {
       const matches = this.matchElement(element)
@@ -160,18 +146,12 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
         this.selectorMatched(element, selector)
       } else if (!matches && matchedBefore) {
         this.selectorUnmatched(element, selector)
-      } else {
-        // throw new Error("elementAttributeChanged")
       }
     }
   }
 
   elementAttributeRemoved(element: Element, _attributeName: string) {
     const { selector } = this
-
-    console.log("elementAttributeRemoved", _attributeName)
-
-    // this.elementObserver.refresh()
 
     if (selector) {
       const matches = this.matchElement(element)
@@ -181,11 +161,11 @@ export class SelectorObserver implements ElementObserverDelegate, AttributeObser
         this.selectorMatched(element, selector)
       } else if (matchedBefore && !matches) {
         this.selectorUnmatched(element, selector)
-      } else {
-        // throw new Error("elementAttributeRemoved")
       }
     }
   }
+
+  // Selector management
 
   private selectorMatched(element: Element, selector: string) {
     this.delegate.selectorMatched(element, selector, this.details)

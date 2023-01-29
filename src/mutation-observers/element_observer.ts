@@ -19,7 +19,7 @@ export class ElementObserver {
   private mutationObserver: MutationObserver
   private mutationObserverInit = {
     attributes: true,
-    attributeOldValue: true,
+    // attributeOldValue: true,
     childList: true,
     subtree: true,
   }
@@ -91,37 +91,38 @@ export class ElementObserver {
 
   private processMutation(mutation: MutationRecord) {
     if (mutation.type == "attributes") {
-      this.processAttributeMutation(mutation, mutation.target as Element, mutation.attributeName!)
+      // this.processAttributeMutation(mutation, mutation.target as Element, mutation.attributeName!)
+      this.processAttributeChanged(mutation.target as Element, mutation.attributeName!)
     } else if (mutation.type == "childList") {
       this.processRemovedNodes(mutation.removedNodes)
       this.processAddedNodes(mutation.addedNodes)
     }
   }
 
-  private processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
-    const hasAttribute = element.hasAttribute(attributeName)
-    const hasOldValue = typeof mutation.oldValue == "string"
+  // private processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
+  //   const hasAttribute = element.hasAttribute(attributeName)
+  //   const hasOldValue = typeof mutation.oldValue == "string"
+  //
+  //   if (hasAttribute && !hasOldValue) {
+  //     this.processAttributeAdded(element, attributeName)
+  //   } else if (hasAttribute && hasOldValue) {
+  //     this.processAttributeChanged(element, attributeName)
+  //   } else if (!hasAttribute && hasOldValue) {
+  //     this.processAttributeRemoved(element, attributeName)
+  //   }
+  // }
 
-    if (hasAttribute && !hasOldValue) {
-      this.processAttributeAdded(element, attributeName)
-    } else if (hasAttribute && hasOldValue) {
-      this.processAttributeChanged(element, attributeName)
-    } else if (!hasAttribute && hasOldValue) {
-      this.processAttributeRemoved(element, attributeName)
-    }
-  }
-
-  private processAttributeAdded(element: Element, attributeName: string) {
-    if (this.elements.has(element)) {
-      if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
-        this.delegate.elementAttributeAdded(element, attributeName)
-      } else {
-        this.removeElement(element)
-      }
-    } else if (this.matchElement(element)) {
-      this.addElement(element)
-    }
-  }
+  // private processAttributeAdded(element: Element, attributeName: string) {
+  //   if (this.elements.has(element)) {
+  //     if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
+  //       this.delegate.elementAttributeAdded(element, attributeName)
+  //     } else {
+  //       this.removeElement(element)
+  //     }
+  //   } else if (this.matchElement(element)) {
+  //     this.addElement(element)
+  //   }
+  // }
 
   private processAttributeChanged(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
@@ -135,17 +136,17 @@ export class ElementObserver {
     }
   }
 
-  private processAttributeRemoved(element: Element, attributeName: string) {
-    if (this.elements.has(element)) {
-      if (this.delegate.elementAttributeRemoved && !this.matchElement(element)) {
-        this.delegate.elementAttributeRemoved(element, attributeName)
-      } else {
-        this.addElement(element)
-      }
-    } else if (this.matchElement(element)) {
-      this.addElement(element)
-    }
-  }
+  // private processAttributeRemoved(element: Element, attributeName: string) {
+  //   if (this.elements.has(element)) {
+  //     if (this.delegate.elementAttributeRemoved && !this.matchElement(element)) {
+  //       this.delegate.elementAttributeRemoved(element, attributeName)
+  //     } else {
+  //       this.addElement(element)
+  //     }
+  //   } else if (this.matchElement(element)) {
+  //     this.addElement(element)
+  //   }
+  // }
 
   private processRemovedNodes(nodes: NodeList) {
     for (const node of Array.from(nodes)) {

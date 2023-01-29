@@ -71,12 +71,12 @@ export class AttributeObserver implements ElementObserverDelegate {
     }
   }
 
-  elementAttributeAdded(element: Element, attributeName: string) {
-    if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
-      this.elementMatched(element)
-      // this.delegate.elementAttributeValueChanged(element, attributeName)
-    }
-  }
+  // elementAttributeAdded(element: Element, attributeName: string) {
+  //   if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
+  //     this.elementMatched(element)
+  //     // this.delegate.elementAttributeValueChanged(element, attributeName)
+  //   }
+  // }
 
   elementAttributeChanged(element: Element, attributeName: string) {
     if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
@@ -84,10 +84,10 @@ export class AttributeObserver implements ElementObserverDelegate {
     }
   }
 
-  elementAttributeRemoved(element: Element, attributeName: string) {
-    if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
-      this.elementUnmatched(element)
-      // this.delegate.elementAttributeValueChanged(element, attributeName)
-    }
-  }
+  // elementAttributeRemoved(element: Element, attributeName: string) {
+  //   if (this.delegate.elementAttributeValueChanged && this.attributeName == attributeName) {
+  //     this.elementUnmatched(element)
+  //     // this.delegate.elementAttributeValueChanged(element, attributeName)
+  //   }
+  // }
 }
