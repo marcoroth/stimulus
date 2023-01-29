@@ -2,7 +2,7 @@ import { SelectorObserver, SelectorObserverDelegate } from "../../../mutation-ob
 import { ObserverTestCase } from "../../cases/observer_test_case"
 
 export default class SelectorObserverTests extends ObserverTestCase implements SelectorObserverDelegate {
-  selectorAttribute = "data-selector"
+  selectorAttribute = "data-test"
   attributeName = "data-test"
   selector = "div[data-test~=two]"
   details = { some: "details" }
@@ -16,7 +16,7 @@ export default class SelectorObserverTests extends ObserverTestCase implements S
     </div>
   `
 
-  observer = new SelectorObserver(this.fixtureElement, this.selectorAttribute, this.fixtureElement, this, this.details)
+  observer = new SelectorObserver(this.fixtureElement, this.selector, this, this.details)
 
   async setup() {
     await this.setAttribute(this.fixtureElement, this.selectorAttribute, this.selector)

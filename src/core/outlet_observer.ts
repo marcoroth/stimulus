@@ -31,11 +31,14 @@ export class OutletObserver implements SelectorObserverDelegate {
     if (this.selectorObserverMap.size === 0) {
       this.outletDefinitions.forEach((outletName) => {
         const element = this.scope.element
-        const attributeName = this.outletAttributeFor(outletName)
+        const selector = this.selector(outletName)
         const details: SelectorObserverDetails = { outletName }
-        const selectorObserver = new SelectorObserver(element, attributeName, document.body, this, details)
 
-        this.selectorObserverMap.set(outletName, selectorObserver)
+        if (selector) {
+          // console.log(outletName, selector, element)
+          const selectorObserver = new SelectorObserver(element, selector, this, details)
+          this.selectorObserverMap.set(outletName, selectorObserver)
+        }
       })
 
       this.selectorObserverMap.forEach((observer) => observer.start())
@@ -59,6 +62,7 @@ export class OutletObserver implements SelectorObserverDelegate {
   // Selector observer delegate
 
   selectorMatched(element: Element, _selector: string, { outletName }: SelectorObserverDetails) {
+    // console.log("selectorMatched")
     const outlet = this.getOutlet(element, outletName)
 
     if (outlet) {
@@ -75,10 +79,15 @@ export class OutletObserver implements SelectorObserverDelegate {
   }
 
   selectorMatchElement(element: Element, { outletName }: SelectorObserverDetails) {
-    return (
-      this.hasOutlet(element, outletName) &&
-      element.matches(`[${this.context.application.schema.controllerAttribute}~=${outletName}]`)
-    )
+    const hasOutlet = this.hasOutlet(element, outletName)
+    const selector = this.selector(outletName)
+    const hasOutletController = element.matches(`[${this.context.application.schema.controllerAttribute}~=${outletName}]`)
+
+    if (selector) {
+      return hasOutlet && hasOutletController && element.matches(selector)
+    } else {
+      return hasOutlet && hasOutletController
+    }
   }
 
   // Outlet management
@@ -113,9 +122,13 @@ export class OutletObserver implements SelectorObserverDelegate {
 
   // Private
 
-  private outletAttributeFor(outletName: string) {
-    return this.context.schema.outletAttributeForScope(this.identifier, outletName)
+  private selector(outletName: string) {
+    return this.scope.outlets.getSelectorForOutletName(outletName)
   }
+
+  // private outletAttributeFor(outletName: string) {
+  //   return this.context.schema.outletAttributeForScope(this.identifier, outletName)
+  // }
 
   private get outletDependencies() {
     const dependencies = new Multimap<string, string>()

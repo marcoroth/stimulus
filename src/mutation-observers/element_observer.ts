@@ -4,7 +4,10 @@ export interface ElementObserverDelegate {
 
   elementMatched?(element: Element): void
   elementUnmatched?(element: Element): void
+
+  elementAttributeAdded?(element: Element, attributeName: string): void
   elementAttributeChanged?(element: Element, attributeName: string): void
+  elementAttributeRemoved?(element: Element, attributeName: string): void
 }
 
 export class ElementObserver {
@@ -14,7 +17,12 @@ export class ElementObserver {
 
   private elements: Set<Element>
   private mutationObserver: MutationObserver
-  private mutationObserverInit = { attributes: true, childList: true, subtree: true }
+  private mutationObserverInit = {
+    attributes: true,
+    attributeOldValue: true,
+    childList: true,
+    subtree: true,
+  }
 
   constructor(element: Element, delegate: ElementObserverDelegate) {
     this.element = element
@@ -83,20 +91,56 @@ export class ElementObserver {
 
   private processMutation(mutation: MutationRecord) {
     if (mutation.type == "attributes") {
-      this.processAttributeChange(mutation.target, mutation.attributeName!)
+      this.processAttributeMutation(mutation, mutation.target as Element, mutation.attributeName!)
     } else if (mutation.type == "childList") {
       this.processRemovedNodes(mutation.removedNodes)
       this.processAddedNodes(mutation.addedNodes)
     }
   }
 
-  private processAttributeChange(node: Node, attributeName: string) {
-    const element = node as Element
+  private processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
+    const hasAttribute = element.hasAttribute(attributeName)
+    const hasOldValue = typeof mutation.oldValue == "string"
+
+    if (hasAttribute && !hasOldValue) {
+      this.processAttributeAdded(element, attributeName)
+    } else if (hasAttribute && hasOldValue) {
+      this.processAttributeChanged(element, attributeName)
+    } else if (!hasAttribute && hasOldValue) {
+      this.processAttributeRemoved(element, attributeName)
+    }
+  }
+
+  private processAttributeAdded(element: Element, attributeName: string) {
+    if (this.elements.has(element)) {
+      if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
+        this.delegate.elementAttributeAdded(element, attributeName)
+      } else {
+        this.removeElement(element)
+      }
+    } else if (this.matchElement(element)) {
+      this.addElement(element)
+    }
+  }
+
+  private processAttributeChanged(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
       if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
         this.delegate.elementAttributeChanged(element, attributeName)
       } else {
         this.removeElement(element)
+      }
+    } else if (this.matchElement(element)) {
+      this.addElement(element)
+    }
+  }
+
+  private processAttributeRemoved(element: Element, attributeName: string) {
+    if (this.elements.has(element)) {
+      if (this.delegate.elementAttributeRemoved && !this.matchElement(element)) {
+        this.delegate.elementAttributeRemoved(element, attributeName)
+      } else {
+        this.addElement(element)
       }
     } else if (this.matchElement(element)) {
       this.addElement(element)
