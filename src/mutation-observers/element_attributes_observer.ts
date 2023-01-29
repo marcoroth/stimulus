@@ -50,9 +50,7 @@ export class ElementAttributesObserver {
     }
   }
 
-  refresh() {
-
-  }
+  refresh() {}
 
   // Mutation record processing
 

@@ -3,7 +3,7 @@ import {
   SelectorObserver,
   SelectorObserverDelegate,
   ElementAttributesObserver,
-  ElementAttributesObserverDelegate
+  ElementAttributesObserverDelegate,
 } from "../mutation-observers"
 import { Context } from "./context"
 import { Controller } from "./controller"
@@ -54,12 +54,7 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
     }
 
     const selector = this.selector(outletName)
-    const selectorObserver = new SelectorObserver(
-      document.body,
-      selector!,
-      this,
-      { outletName }
-    )
+    const selectorObserver = new SelectorObserver(document.body, selector!, this, { outletName })
 
     this.selectorObserverMap.set(outletName, selectorObserver)
 
@@ -67,10 +62,7 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   }
 
   setupElementAttributesObserverForOutlet(outletName: string) {
-    const elementAttributesObserver = new ElementAttributesObserver(
-      this.scope.element,
-      this, { outletName }
-    )
+    const elementAttributesObserver = new ElementAttributesObserver(this.scope.element, this, { outletName })
     elementAttributesObserver.start()
     this.elementAttributesObserverMap.set(outletName, elementAttributesObserver)
   }
@@ -121,7 +113,9 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   selectorMatchElement(element: Element, { outletName }: OutletObserverDetails) {
     const hasOutlet = this.hasOutlet(element, outletName)
     const selector = this.selector(outletName)
-    const hasOutletController = element.matches(`[${this.context.application.schema.controllerAttribute}~=${outletName}]`)
+    const hasOutletController = element.matches(
+      `[${this.context.application.schema.controllerAttribute}~=${outletName}]`
+    )
 
     if (selector) {
       return hasOutlet && hasOutletController && element.matches(selector)
@@ -142,7 +136,7 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   }
 
   elementAttributeRemoved(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-    this.outletsByName.getValuesForKey(outletName).forEach(outlet => {
+    this.outletsByName.getValuesForKey(outletName).forEach((outlet) => {
       this.disconnectOutlet(outlet, outlet.element, outletName)
     })
 

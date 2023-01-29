@@ -4,10 +4,7 @@ export interface ElementObserverDelegate {
 
   elementMatched?(element: Element): void
   elementUnmatched?(element: Element): void
-
-  elementAttributeAdded?(element: Element, attributeName: string): void
-  elementAttributeChanged?(element: Element, attributeName: string): void
-  elementAttributeRemoved?(element: Element, attributeName: string): void
+  elementAttributeChange?(element: Element, attributeName: string): void
 }
 
 export class ElementObserver {
@@ -90,7 +87,6 @@ export class ElementObserver {
 
   private processMutation(mutation: MutationRecord) {
     if (mutation.type == "attributes") {
-      // this.processAttributeMutation(mutation, mutation.target as Element, mutation.attributeName!)
       this.processAttributeChanged(mutation.target as Element, mutation.attributeName!)
     } else if (mutation.type == "childList") {
       this.processRemovedNodes(mutation.removedNodes)
@@ -100,8 +96,8 @@ export class ElementObserver {
 
   private processAttributeChanged(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
-      if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
-        this.delegate.elementAttributeChanged(element, attributeName)
+      if (this.delegate.elementAttributeChange && this.matchElement(element)) {
+        this.delegate.elementAttributeChange(element, attributeName)
       } else {
         this.removeElement(element)
       }

@@ -1,4 +1,3 @@
-// import { AttributeObserver, AttributeObserverDelegate } from "./attribute_observer"
 import { ElementObserver, ElementObserverDelegate } from "./element_observer"
 import { Multimap } from "../multimap"
 
@@ -10,7 +9,6 @@ export interface SelectorObserverDelegate {
 
 export class SelectorObserver implements ElementObserverDelegate {
   private readonly elementObserver: ElementObserver
-  // private readonly attributeObserver: AttributeObserver
   private readonly delegate: SelectorObserverDelegate
   private readonly matchesByElement: Multimap<string, Element>
   private readonly details: object
@@ -19,7 +17,6 @@ export class SelectorObserver implements ElementObserverDelegate {
   constructor(element: Element, selector: string, delegate: SelectorObserverDelegate, details: object) {
     this.details = details
     this.selector = selector
-    // this.attributeObserver = new AttributeObserver(element, "data-controller", this)
     this.elementObserver = new ElementObserver(element, this)
     this.delegate = delegate
     this.matchesByElement = new Multimap()
@@ -31,7 +28,6 @@ export class SelectorObserver implements ElementObserverDelegate {
 
   start() {
     this.elementObserver.start()
-    // this.attributeObserver.start()
   }
 
   pause(callback: () => void) {
@@ -40,19 +36,16 @@ export class SelectorObserver implements ElementObserverDelegate {
 
   stop() {
     this.elementObserver.stop()
-    // this.attributeObserver.stop()
   }
 
   refresh() {
     this.elementObserver.refresh()
-    // this.attributeObserver.refresh()
   }
 
   // Attribute observer delegate
 
   elementMatchedAttribute(_controllerElement: Element) {
     this.elementObserver.refresh()
-    // this.attributeObserver.refresh()
   }
 
   elementUnmatchedAttribute() {
@@ -119,7 +112,7 @@ export class SelectorObserver implements ElementObserverDelegate {
     }
   }
 
-  elementAttributeAdded(element: Element, _attributeName: string) {
+  elementAttributeChange(element: Element, _attributeName: string) {
     const { selector } = this
 
     if (selector) {
@@ -129,37 +122,6 @@ export class SelectorObserver implements ElementObserverDelegate {
       if (matches && !matchedBefore) {
         this.selectorMatched(element, selector)
       } else if (!matches && matchedBefore) {
-        this.selectorUnmatched(element, selector)
-      }
-    }
-  }
-
-  elementAttributeChanged(element: Element, _attributeName: string) {
-    const { selector } = this
-
-
-    if (selector) {
-      const matches = this.matchElement(element)
-      const matchedBefore = this.matchesByElement.has(selector, element)
-
-      if (matches && !matchedBefore) {
-        this.selectorMatched(element, selector)
-      } else if (!matches && matchedBefore) {
-        this.selectorUnmatched(element, selector)
-      }
-    }
-  }
-
-  elementAttributeRemoved(element: Element, _attributeName: string) {
-    const { selector } = this
-
-    if (selector) {
-      const matches = this.matchElement(element)
-      const matchedBefore = this.matchesByElement.has(selector, element)
-
-      if (!matchedBefore && matches) {
-        this.selectorMatched(element, selector)
-      } else if (matchedBefore && !matches) {
         this.selectorUnmatched(element, selector)
       }
     }
