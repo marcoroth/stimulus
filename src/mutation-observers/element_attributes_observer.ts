@@ -2,7 +2,6 @@ import { ElementObserver, ElementObserverDelegate } from "./element_observer"
 
 export interface ElementAttributesObserverDelegate extends ElementObserverDelegate {
   elementAttributeAdded?(element: Element, attributeName: string, details: object): void
-  elementAttributeChanged?(element: Element, attributeName: string, details: object): void
   elementAttributeRemoved?(element: Element, attributeName: string, details: object): void
 }
 
@@ -25,33 +24,34 @@ export class ElementAttributesObserver extends ElementObserver {
   }
 
   protected processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
+    const { oldValue } = mutation
     const hasAttribute = element.hasAttribute(attributeName)
-    const hasOldValue = typeof mutation.oldValue == "string"
+    const hasOldValue = typeof oldValue == "string"
 
     if (hasAttribute && !hasOldValue) {
       this.processAttributeAdded(element, attributeName)
     } else if (hasAttribute && hasOldValue) {
-      this.processAttributeChanged(element, attributeName)
+      this.processAttributeChanged(element, attributeName, oldValue)
     } else if (!hasAttribute && hasOldValue) {
-      this.processAttributeRemoved(element, attributeName)
+      this.processAttributeRemoved(element, attributeName, oldValue)
     }
   }
 
   protected processAttributeAdded(element: Element, attributeName: string) {
     if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
-      this.delegate.elementAttributeAdded(element, attributeName, this.details)
+      this.delegate.elementAttributeAdded(element, attributeName, { ...this.details, oldValue: null })
     }
   }
 
-  protected processAttributeChanged(element: Element, attributeName: string) {
+  protected processAttributeChanged(element: Element, attributeName: string, oldValue: string) {
     if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
-      this.delegate.elementAttributeChanged(element, attributeName, this.details)
+      this.delegate.elementAttributeChanged(element, attributeName, { ...this.details, oldValue })
     }
   }
 
-  protected processAttributeRemoved(element: Element, attributeName: string) {
+  protected processAttributeRemoved(element: Element, attributeName: string, oldValue: string) {
     if (this.delegate.elementAttributeRemoved && this.matchElement(element)) {
-      this.delegate.elementAttributeRemoved(element, attributeName, this.details)
+      this.delegate.elementAttributeRemoved(element, attributeName, { ...this.details, oldValue })
     }
   }
 }

@@ -90,14 +90,14 @@ export class ElementObserver {
 
   protected processMutation(mutation: MutationRecord) {
     if (mutation.type == "attributes") {
-      this.processAttributeChanged(mutation.target as Element, mutation.attributeName!)
+      this.processAttributeChange(mutation.target as Element, mutation.attributeName!)
     } else if (mutation.type == "childList") {
       this.processRemovedNodes(mutation.removedNodes)
       this.processAddedNodes(mutation.addedNodes)
     }
   }
 
-  protected processAttributeChanged(element: Element, attributeName: string) {
+  private processAttributeChange(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
       if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
         this.delegate.elementAttributeChanged(element, attributeName, this.details)
