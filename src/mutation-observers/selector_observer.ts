@@ -42,30 +42,6 @@ export class SelectorObserver implements ElementObserverDelegate {
     this.elementObserver.refresh()
   }
 
-  // Attribute observer delegate
-
-  elementMatchedAttribute(_controllerElement: Element) {
-    this.elementObserver.refresh()
-  }
-
-  elementUnmatchedAttribute() {
-    const { selector } = this
-
-    if (selector) {
-      const matchedElements = this.matchesByElement.getValuesForKey(selector)
-
-      for (const matchedElement of matchedElements) {
-        this.selectorUnmatched(matchedElement, selector)
-      }
-    }
-
-    this.selector = null
-  }
-
-  elementAttributeValueChanged(controllerElement: Element) {
-    this.elementMatchedAttribute(controllerElement)
-  }
-
   // Element observer delegate
 
   matchElement(element: Element): boolean {
