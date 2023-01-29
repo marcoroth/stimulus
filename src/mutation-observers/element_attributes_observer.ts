@@ -1,46 +1,104 @@
-import { ElementObserver, ElementObserverDelegate } from "./element_observer"
-
 export interface ElementAttributesObserverDelegate {
   elementAttributeAdded?(element: Element, attributeName: string, details: object): void
   elementAttributeChanged?(element: Element, attributeName: string, details: object): void
   elementAttributeRemoved?(element: Element, attributeName: string, details: object): void
 }
 
-export class ElementAttributesObserver implements ElementObserverDelegate {
-  private delegate: ElementAttributesObserverDelegate
+export class ElementAttributesObserver {
+  element: Element
+  started: boolean
   private readonly details: object
-
-  private elementObserver: ElementObserver
+  private delegate: ElementAttributesObserverDelegate
+  private mutationObserver: MutationObserver
+  private mutationObserverInit = { attributeOldValue: true }
 
   constructor(element: Element, delegate: ElementAttributesObserverDelegate, details: object = {}) {
+    this.element = element
+    this.started = false
     this.delegate = delegate
     this.details = details
-
-    this.elementObserver = new ElementObserver(element, this)
-  }
-
-  get element(): Element {
-    return this.elementObserver.element
+    this.mutationObserver = new MutationObserver((mutations) => this.processMutations(mutations))
   }
 
   start() {
-    this.elementObserver.start()
+    if (!this.started) {
+      this.started = true
+      this.mutationObserver.observe(this.element, this.mutationObserverInit)
+      this.refresh()
+    }
   }
 
   pause(callback: () => void) {
-    this.elementObserver.pause(callback)
+    if (this.started) {
+      this.mutationObserver.disconnect()
+      this.started = false
+    }
+
+    callback()
+
+    if (!this.started) {
+      this.mutationObserver.observe(this.element, this.mutationObserverInit)
+      this.started = true
+    }
   }
 
   stop() {
-    this.elementObserver.stop()
+    if (this.started) {
+      this.mutationObserver.takeRecords()
+      this.mutationObserver.disconnect()
+      this.started = false
+    }
   }
 
   refresh() {
-    this.elementObserver.refresh()
+
   }
 
-  get started(): boolean {
-    return this.elementObserver.started
+  // Mutation record processing
+
+  private processMutations(mutations: MutationRecord[]) {
+    if (this.started) {
+      for (const mutation of mutations) {
+        this.processMutation(mutation)
+      }
+    }
+  }
+
+  private processMutation(mutation: MutationRecord) {
+    if (mutation.type == "attributes") {
+      this.processAttributeMutation(mutation, mutation.target as Element, mutation.attributeName!)
+    }
+  }
+
+  private processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
+    const hasAttribute = element.hasAttribute(attributeName)
+    const hasOldValue = typeof mutation.oldValue == "string"
+
+    if (hasAttribute && !hasOldValue) {
+      this.processAttributeAdded(element, attributeName)
+    } else if (hasAttribute && hasOldValue) {
+      this.processAttributeChanged(element, attributeName)
+    } else if (!hasAttribute && hasOldValue) {
+      this.processAttributeRemoved(element, attributeName)
+    }
+  }
+
+  private processAttributeAdded(element: Element, attributeName: string) {
+    if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
+      this.delegate.elementAttributeAdded(element, attributeName, this.details)
+    }
+  }
+
+  private processAttributeChanged(element: Element, attributeName: string) {
+    if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
+      this.delegate.elementAttributeChanged(element, attributeName, this.details)
+    }
+  }
+
+  private processAttributeRemoved(element: Element, attributeName: string) {
+    if (this.delegate.elementAttributeRemoved && this.matchElement(element)) {
+      this.delegate.elementAttributeRemoved(element, attributeName, this.details)
+    }
   }
 
   // Element observer delegate
@@ -50,47 +108,6 @@ export class ElementAttributesObserver implements ElementObserverDelegate {
   }
 
   matchElementsInTree(tree: Element): Element[] {
-    const match = this.matchElement(tree) ? [tree] : []
-    // const matches = Array.from(tree.querySelectorAll(this.selector))
-    const matches: Element[] = []
-    return match.concat(matches)
+    return this.matchElement(tree) ? [tree] : []
   }
-
-  // elementMatched(element: Element) {
-  //   if (this.delegate.elementMatchedAttribute) {
-  //     this.delegate.elementMatchedAttribute(element, this.attributeName)
-  //   }
-  // }
-
-  // elementUnmatched(element: Element) {
-  //   if (this.delegate.elementUnmatchedAttribute) {
-  //     this.delegate.elementUnmatchedAttribute(element, this.attributeName)
-  //   }
-  // }
-
-  elementAttributeAdded(element: Element, attributeName: string) {
-    if (this.delegate.elementAttributeAdded && this.element == element) {
-      this.delegate.elementAttributeAdded(element, attributeName, this.details)
-    }
-  }
-
-  elementAttributeChanged(element: Element, attributeName: string) {
-    if (this.delegate.elementAttributeChanged && this.element == element) {
-      this.delegate.elementAttributeChanged(element, attributeName, this.details)
-    }
-  }
-
-  elementAttributeRemoved(element: Element, attributeName: string) {
-    if (this.delegate.elementAttributeRemoved && this.element == element) {
-      this.delegate.elementAttributeRemoved(element, attributeName, this.details)
-    }
-  }
-
-
-  // elementAttributeChanged(element: Element, attributeName: string) {
-  //   if (this.delegate.elementAttributeChanged && this.element === element) {
-  //     this.delegate.elementAttributeChanged(element, attributeName)
-  //   }
-  // }
-
 }

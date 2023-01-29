@@ -13,13 +13,12 @@ export interface ElementObserverDelegate {
 export class ElementObserver {
   element: Element
   started: boolean
-  private delegate: ElementObserverDelegate
 
+  private delegate: ElementObserverDelegate
   private elements: Set<Element>
   private mutationObserver: MutationObserver
   private mutationObserverInit = {
     attributes: true,
-    // attributeOldValue: true,
     childList: true,
     subtree: true,
   }
@@ -99,31 +98,6 @@ export class ElementObserver {
     }
   }
 
-  // private processAttributeMutation(mutation: MutationRecord, element: Element, attributeName: string) {
-  //   const hasAttribute = element.hasAttribute(attributeName)
-  //   const hasOldValue = typeof mutation.oldValue == "string"
-  //
-  //   if (hasAttribute && !hasOldValue) {
-  //     this.processAttributeAdded(element, attributeName)
-  //   } else if (hasAttribute && hasOldValue) {
-  //     this.processAttributeChanged(element, attributeName)
-  //   } else if (!hasAttribute && hasOldValue) {
-  //     this.processAttributeRemoved(element, attributeName)
-  //   }
-  // }
-
-  // private processAttributeAdded(element: Element, attributeName: string) {
-  //   if (this.elements.has(element)) {
-  //     if (this.delegate.elementAttributeAdded && this.matchElement(element)) {
-  //       this.delegate.elementAttributeAdded(element, attributeName)
-  //     } else {
-  //       this.removeElement(element)
-  //     }
-  //   } else if (this.matchElement(element)) {
-  //     this.addElement(element)
-  //   }
-  // }
-
   private processAttributeChanged(element: Element, attributeName: string) {
     if (this.elements.has(element)) {
       if (this.delegate.elementAttributeChanged && this.matchElement(element)) {
@@ -135,18 +109,6 @@ export class ElementObserver {
       this.addElement(element)
     }
   }
-
-  // private processAttributeRemoved(element: Element, attributeName: string) {
-  //   if (this.elements.has(element)) {
-  //     if (this.delegate.elementAttributeRemoved && !this.matchElement(element)) {
-  //       this.delegate.elementAttributeRemoved(element, attributeName)
-  //     } else {
-  //       this.addElement(element)
-  //     }
-  //   } else if (this.matchElement(element)) {
-  //     this.addElement(element)
-  //   }
-  // }
 
   private processRemovedNodes(nodes: NodeList) {
     for (const node of Array.from(nodes)) {

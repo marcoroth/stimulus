@@ -37,32 +37,59 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   start() {
     if (this.selectorObserverMap.size === 0) {
       this.outletDefinitions.forEach((outletName) => {
-        const element = this.scope.element
-        const selector = this.selector(outletName)
-        const details: OutletObserverDetails = { outletName }
-
-        if (selector) {
-          // console.log(outletName, selector, element)
-          const selectorObserver = new SelectorObserver(document.body, selector, this, details)
-          this.selectorObserverMap.set(outletName, selectorObserver)
-
-          const elementAttributesObserver = new ElementAttributesObserver(element, this, details)
-          this.elementAttributesObserverMap.set(outletName, elementAttributesObserver)
-        }
+        this.setupSelectorObserverForOutlet(outletName)
+        this.setupElementAttributesObserverForOutlet(outletName)
       })
-
-      this.selectorObserverMap.forEach((observer) => observer.start())
-      this.elementAttributesObserverMap.forEach((observer) => observer.start())
     }
 
     this.dependentContexts.forEach((context) => context.refresh())
   }
 
+  setupSelectorObserverForOutlet(outletName: string) {
+    const oldObserver = this.selectorObserverMap.get(outletName)
+
+    if (oldObserver) {
+      oldObserver.stop()
+      this.selectorObserverMap.delete(outletName)
+    }
+
+    const selector = this.selector(outletName)
+    const selectorObserver = new SelectorObserver(
+      document.body,
+      selector!,
+      this,
+      { outletName }
+    )
+
+    this.selectorObserverMap.set(outletName, selectorObserver)
+
+    selectorObserver.start()
+  }
+
+  setupElementAttributesObserverForOutlet(outletName: string) {
+    const elementAttributesObserver = new ElementAttributesObserver(
+      this.scope.element,
+      this, { outletName }
+    )
+    elementAttributesObserver.start()
+    this.elementAttributesObserverMap.set(outletName, elementAttributesObserver)
+  }
+
   stop() {
+    this.disconnectAllOutlets()
+    this.stopSelectorObservers()
+    this.stopElementAttributesObservers()
+  }
+
+  stopSelectorObservers() {
     if (this.selectorObserverMap.size > 0) {
-      this.disconnectAllOutlets()
       this.selectorObserverMap.forEach((observer) => observer.stop())
       this.selectorObserverMap.clear()
+    }
+  }
+
+  stopElementAttributesObservers() {
+    if (this.elementAttributesObserverMap.size > 0) {
       this.elementAttributesObserverMap.forEach((observer) => observer.stop())
       this.elementAttributesObserverMap.clear()
     }
@@ -76,7 +103,6 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
   // Selector observer delegate
 
   selectorMatched(element: Element, _selector: string, { outletName }: OutletObserverDetails) {
-    // console.log("selectorMatched")
     const outlet = this.getOutlet(element, outletName)
 
     if (outlet) {
@@ -86,8 +112,6 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
 
   selectorUnmatched(element: Element, _selector: string, { outletName }: OutletObserverDetails) {
     const outlet = this.getOutletFromMap(element, outletName)
-
-    // console.log("selectorUnmatched", element)
 
     if (outlet) {
       this.disconnectOutlet(outlet, element, outletName)
@@ -108,27 +132,21 @@ export class OutletObserver implements SelectorObserverDelegate, ElementAttribut
 
   // Element Attributes Delegate
 
-  elementAttributeAdded(element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-    const outlet = this.getOutletFromMap(element, outletName)
-
-    if (outlet) {
-      console.log("elementAttributeAdded", _attributeName)
-      this.connectOutlet(outlet, element, outletName)
-    }
+  elementAttributeAdded(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
+    this.setupSelectorObserverForOutlet(outletName)
   }
 
-  elementAttributeChanged(element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-    // console.log("elementAttributeChanged", _attributeName)
+  elementAttributeChanged(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
     this.refresh()
+    this.setupSelectorObserverForOutlet(outletName)
   }
 
-  elementAttributeRemoved(element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-    const outlet = this.getOutletFromMap(element, outletName)
+  elementAttributeRemoved(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
+    this.outletsByName.getValuesForKey(outletName).forEach(outlet => {
+      this.disconnectOutlet(outlet, outlet.element, outletName)
+    })
 
-    if (outlet) {
-      console.log("elementAttributeRemoved", _attributeName)
-      this.disconnectOutlet(outlet, element, outletName)
-    }
+    this.setupSelectorObserverForOutlet(outletName)
   }
 
   // Outlet management
