@@ -1,12 +1,6 @@
 import { Multimap } from "../multimap"
-import {
-  AttributeObserver,
-  AttributeObserverDelegate,
-  SelectorObserver,
-  SelectorObserverDelegate,
-  // ElementAttributesObserver,
-  // ElementAttributesObserverDelegate,
-} from "../mutation-observers"
+import { AttributeObserver, AttributeObserverDelegate } from "../mutation-observers"
+import { SelectorObserver, SelectorObserverDelegate } from "../mutation-observers"
 import { Context } from "./context"
 import { Controller } from "./controller"
 
@@ -19,17 +13,13 @@ export interface OutletObserverDelegate {
   outletDisconnected(outlet: Controller, element: Element, outletName: string): void
 }
 
-export class OutletObserver implements SelectorObserverDelegate, AttributeObserverDelegate
-// , ElementAttributesObserverDelegate
-
-{
+export class OutletObserver implements SelectorObserverDelegate, AttributeObserverDelegate {
   started: boolean
   readonly context: Context
   readonly delegate: OutletObserverDelegate
   readonly outletsByName: Multimap<string, Controller>
   readonly outletElementsByName: Multimap<string, Element>
   private selectorObserverMap: Map<string, SelectorObserver>
-  // private elementAttributesObserverMap: Map<string, ElementAttributesObserver>
   private attributeObserverMap: Map<string, AttributeObserver>
 
   constructor(context: Context, delegate: OutletObserverDelegate) {
@@ -39,7 +29,6 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     this.outletsByName = new Multimap()
     this.outletElementsByName = new Multimap()
     this.selectorObserverMap = new Map()
-    // this.elementAttributesObserverMap = new Map()
     this.attributeObserverMap = new Map()
   }
 
@@ -47,7 +36,6 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     if (!this.started) {
       this.outletDefinitions.forEach((outletName) => {
         this.setupSelectorObserverForOutlet(outletName)
-        // this.setupElementAttributesObserverForOutlet(outletName)
         this.setupAttributeObserverForOutlet(outletName)
       })
       this.started = true
@@ -56,11 +44,8 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
   }
 
   refresh() {
-    // console.log("refresh", this.selectorObserverMap.values.length)
     this.selectorObserverMap.forEach((observer) => observer.refresh())
-    // this.elementAttributesObserverMap.forEach((observer) => observer.refresh())
     this.attributeObserverMap.forEach((observer) => observer.refresh())
-    // this.refreshOutlets()
   }
 
   stop() {
@@ -68,7 +53,6 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
       this.started = false
       this.disconnectAllOutlets()
       this.stopSelectorObservers()
-      // this.stopElementAttributesObservers()
       this.stopAttributeObservers()
     }
   }
@@ -79,13 +63,6 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
       this.selectorObserverMap.clear()
     }
   }
-
-  // stopElementAttributesObservers() {
-  //   if (this.elementAttributesObserverMap.size > 0) {
-  //     this.elementAttributesObserverMap.forEach((observer) => observer.stop())
-  //     this.elementAttributesObserverMap.clear()
-  //   }
-  // }
 
   stopAttributeObservers() {
     if (this.attributeObserverMap.size > 0) {
@@ -113,11 +90,9 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
   }
 
   selectorMatchElement(element: Element, { outletName }: OutletObserverDetails) {
-    const hasOutlet = this.hasOutlet(element, outletName)
     const selector = this.selector(outletName)
-    const hasOutletController = element.matches(
-      `[${this.schema.controllerAttribute}~=${outletName}]`
-    )
+    const hasOutlet = this.hasOutlet(element, outletName)
+    const hasOutletController = element.matches(`[${this.schema.controllerAttribute}~=${outletName}]`)
 
     if (selector) {
       return hasOutlet && hasOutletController && element.matches(selector)
@@ -126,43 +101,13 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     }
   }
 
-  // Element Attributes observer delegate
-
-  // matchElement(element: Element): boolean {
-  //   // console.log(this.context.controller.identifier)
-  //   // return element === this.context.element
-  //   return false
-  // }
-  //
-  // matchElementsInTree(tree: Element): Element[] {
-  //   return []
-  //   // this.matchElement(tree) ? [tree] : []
-  // }
-  //
-  // elementAttributeAdded(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-  //   // this.setupSelectorObserverForOutlet(outletName)
-  // }
-  //
-  // elementAttributeChanged(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-  //   // this.refresh()
-  //   // this.setupSelectorObserverForOutlet(outletName)
-  // }
-  //
-  // elementAttributeRemoved(_element: Element, _attributeName: string, { outletName }: OutletObserverDetails) {
-  //   // this.outletsByName.getValuesForKey(outletName).forEach((outlet) => {
-  //   //   this.disconnectOutlet(outlet, outlet.element, outletName)
-  //   // })
-  //   //
-  //   // this.setupSelectorObserverForOutlet(outletName)
-  // }
-
   // Attribute observer delegate
 
   elementMatchedAttribute(_element: Element, attributeName: string) {
     const outletName = this.getOutletNameFromOutletAttributeName(attributeName)
 
     if (outletName) {
-      this.refreshSelectorObserverForOutlet(outletName)
+      this.updateSelectorObserverForOutlet(outletName)
     }
   }
 
@@ -170,7 +115,7 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     const outletName = this.getOutletNameFromOutletAttributeName(attributeName)
 
     if (outletName) {
-      this.refreshSelectorObserverForOutlet(outletName)
+      this.updateSelectorObserverForOutlet(outletName)
     }
   }
 
@@ -178,13 +123,13 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     const outletName = this.getOutletNameFromOutletAttributeName(attributeName)
 
     if (outletName) {
-      this.refreshSelectorObserverForOutlet(outletName)
+      this.updateSelectorObserverForOutlet(outletName)
     }
   }
 
   // Outlet management
 
-  private connectOutlet(outlet: Controller, element: Element, outletName: string) {
+  connectOutlet(outlet: Controller, element: Element, outletName: string) {
     if (!this.outletElementsByName.has(outletName, element)) {
       this.outletsByName.add(outletName, outlet)
       this.outletElementsByName.add(outletName, element)
@@ -192,7 +137,7 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     }
   }
 
-  private disconnectOutlet(outlet: Controller, element: Element, outletName: string) {
+  disconnectOutlet(outlet: Controller, element: Element, outletName: string) {
     if (this.outletElementsByName.has(outletName, element)) {
       this.outletsByName.delete(outletName, outlet)
       this.outletElementsByName.delete(outletName, element)
@@ -202,7 +147,7 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     }
   }
 
-  private disconnectAllOutlets() {
+  disconnectAllOutlets() {
     for (const outletName of this.outletElementsByName.keys) {
       for (const element of this.outletElementsByName.getValuesForKey(outletName)) {
         for (const outlet of this.outletsByName.getValuesForKey(outletName)) {
@@ -214,7 +159,7 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
 
   // Observer management
 
-  private refreshSelectorObserverForOutlet(outletName: string) {
+  private updateSelectorObserverForOutlet(outletName: string) {
     const observer = this.selectorObserverMap.get(outletName)
 
     if (observer) {
@@ -231,17 +176,13 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
     selectorObserver.start()
   }
 
-  // private setupElementAttributesObserverForOutlet(outletName: string) {
-  //   const elementAttributesObserver = new ElementAttributesObserver(this.scope.element, this, { outletName })
-  //   elementAttributesObserver.start()
-  //   this.elementAttributesObserverMap.set(outletName, elementAttributesObserver)
-  // }
-
   private setupAttributeObserverForOutlet(outletName: string) {
-    const attributeName = this.context.schema.outletAttributeForScope(this.identifier, outletName)
+    const attributeName = this.attributeNameForOutletName(outletName)
     const attributeObserver = new AttributeObserver(this.scope.element, attributeName, this)
-    attributeObserver.start()
+
     this.attributeObserverMap.set(outletName, attributeObserver)
+
+    attributeObserver.start()
   }
 
   // Private
@@ -255,9 +196,7 @@ export class OutletObserver implements SelectorObserverDelegate, AttributeObserv
   }
 
   private getOutletNameFromOutletAttributeName(attributeName: string) {
-    return this.outletDefinitions.find(
-      (outletName) => this.attributeNameForOutletName(outletName) === attributeName
-    )
+    return this.outletDefinitions.find((outletName) => this.attributeNameForOutletName(outletName) === attributeName)
   }
 
   private get outletDependencies() {

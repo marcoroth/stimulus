@@ -51,6 +51,10 @@ export class SelectorObserver implements ElementObserverDelegate {
     this.elementObserver.refresh()
   }
 
+  get element(): Element {
+    return this.elementObserver.element
+  }
+
   // Element observer delegate
 
   matchElement(element: Element): boolean {
