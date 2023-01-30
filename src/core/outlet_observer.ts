@@ -13,7 +13,7 @@ export interface OutletObserverDelegate {
   outletDisconnected(outlet: Controller, element: Element, outletName: string): void
 }
 
-export class OutletObserver implements SelectorObserverDelegate, AttributeObserverDelegate {
+export class OutletObserver implements AttributeObserverDelegate, SelectorObserverDelegate {
   started: boolean
   readonly context: Context
   readonly delegate: OutletObserverDelegate

@@ -15,8 +15,8 @@ export class SelectorObserver implements ElementObserverDelegate {
   _selector: string | null
 
   constructor(element: Element, selector: string, delegate: SelectorObserverDelegate, details: object) {
-    this.details = details
     this._selector = selector
+    this.details = details
     this.elementObserver = new ElementObserver(element, this)
     this.delegate = delegate
     this.matchesByElement = new Multimap()
