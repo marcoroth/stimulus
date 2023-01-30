@@ -12,11 +12,11 @@ export class SelectorObserver implements ElementObserverDelegate {
   private readonly delegate: SelectorObserverDelegate
   private readonly matchesByElement: Multimap<string, Element>
   private readonly details: object
-  private selector: string | null
+  _selector: string | null
 
   constructor(element: Element, selector: string, delegate: SelectorObserverDelegate, details: object) {
     this.details = details
-    this.selector = selector
+    this._selector = selector
     this.elementObserver = new ElementObserver(element, this)
     this.delegate = delegate
     this.matchesByElement = new Multimap()
@@ -24,6 +24,15 @@ export class SelectorObserver implements ElementObserverDelegate {
 
   get started(): boolean {
     return this.elementObserver.started
+  }
+
+  get selector() {
+    return this._selector
+  }
+
+  set selector(selector: string | null) {
+    this._selector = selector
+    this.refresh()
   }
 
   start() {
@@ -81,9 +90,9 @@ export class SelectorObserver implements ElementObserverDelegate {
   }
 
   elementUnmatched(element: Element) {
-    const { selector } = this
+    const selectors = this.matchesByElement.getKeysForValue(element)
 
-    if (selector) {
+    for (const selector of selectors) {
       this.selectorUnmatched(element, selector)
     }
   }
