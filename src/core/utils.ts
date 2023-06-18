@@ -19,5 +19,7 @@ export function didyoumean(input: string, list: string[]): string {
     })
     .sort((a, b) => a.score - b.score)
 
+  // TODO: don't recommend the first entry if it's too far away
+
   return scores[0].identifier
 }
