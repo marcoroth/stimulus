@@ -130,36 +130,6 @@
   resolved "https://registry.yarnpkg.com/@oxfmt/binding-win32-x64-msvc/-/binding-win32-x64-msvc-0.82.0.tgz#c87065b4dbc750e33899d875064b9203f5c7004a"
   integrity sha512-K3d7F9/s0e2yoRvEH8j2vE1rAUqPOpi90MdBwH0dDEDCK0Oi5BkLI2UHurhwzpXtSHKKOaJQJlUd9Emyuwq1Xg==
 
-"@oxlint-tsgolint/darwin-arm64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/darwin-arm64/-/darwin-arm64-7.0.2009.tgz#381c5a8d89774646551e8e712b60795a811ef5f7"
-  integrity sha512-yPUFODKwEHNvSI54M6samyEAkjwe+Tt+MgPy5k6f2tojZ1YIEufwubkY7B8Ry2EJ3uOBGwO+lrHTfd3d3/LNeg==
-
-"@oxlint-tsgolint/darwin-x64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/darwin-x64/-/darwin-x64-7.0.2009.tgz#1a2b25e6fc6cdb67667d4b4b05881bda4cfc910d"
-  integrity sha512-D2LJsW2RaIcG3bi0qL3e1VMIx6xEM6xeYaoXBScOCdxsJNkaGTOMfGOgZcTlm8vk2HnsCU4DPS10MgV1PMhxAw==
-
-"@oxlint-tsgolint/linux-arm64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/linux-arm64/-/linux-arm64-7.0.2009.tgz#0f421afc68609c3f05622c755fe69bfa1753e327"
-  integrity sha512-8rKl7j0naU4pIU7+N5hk3S6TLqQLP46LLnNcj5x5P2eDEjL8CpBsWMmuEB/NdYKV3R8CQ/RZuO8dr8TXXvvLmg==
-
-"@oxlint-tsgolint/linux-x64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/linux-x64/-/linux-x64-7.0.2009.tgz#0aef35c97d8dc6146814ac3b063987acd94284c4"
-  integrity sha512-VHD84yifxfJuaDq51SHWxqBfZ7h2JJ1HCvk8nKTOBtWmkFeBBLgh29gHdHrZVitR39FO07mdSatne6VUyCATfQ==
-
-"@oxlint-tsgolint/win32-arm64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/win32-arm64/-/win32-arm64-7.0.2009.tgz#a1f333a1cf8ac79992841344e3370f66b2b73766"
-  integrity sha512-2P7oJtofm6NJZ62TaEB89sexWDom0kpExL6ILBKN+F1Vwwrog1vrobeNQqCBwMSZw0kN0Uvfb711xUVidLqv0Q==
-
-"@oxlint-tsgolint/win32-x64@7.0.2009":
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/win32-x64/-/win32-x64-7.0.2009.tgz#c068d40ce89e68a9e46a7da17ba35a297018cf64"
-  integrity sha512-DoJefH72ocXA2URCd07or65X0bR0UV1nTaJd6zFL6g3rHW3t4Ob/hsvRFRAPT4N/ufrfGXkcXxOEWUTsh6U5yg==
-
 "@oxlint/binding-android-arm-eabi@1.97.0":
   version "1.97.0"
   resolved "https://registry.yarnpkg.com/@oxlint/binding-android-arm-eabi/-/binding-android-arm-eabi-1.97.0.tgz#ec07d1e1c1ffeca14a9b94d83de4d57331a54288"
@@ -428,6 +398,46 @@
   version "1.1.2"
   resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz#938f93995261db0ba95104e81a6e3524b6eb5697"
   integrity sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==
+
+"@tsrs/darwin-arm64@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/darwin-arm64/-/darwin-arm64-7.1.0-rc.3.tgz#5a8a82f0d447bfdf8feb6bccc3a7ad0b82876f1a"
+  integrity sha512-VqaX+IVxA2LZB1A8jdT033uvbGm4CnXecCGWrtN/Rfudb3pTAGP4GgXg+EEOG3sIHHESIpBTv+CfW2euSQhrUA==
+
+"@tsrs/darwin-x64@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/darwin-x64/-/darwin-x64-7.1.0-rc.3.tgz#ebce776f10eda9e5ccdc941119a94a53b77c3664"
+  integrity sha512-MrfgBulYiIP0rVdSvfcvmheVZeJk7Wg0+aB/y7H8uO5gpNVHDoZqnhc9cHat2UExmhoBdBc4xSSz2/5gq6IOTA==
+
+"@tsrs/linux-arm64-gnu@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/linux-arm64-gnu/-/linux-arm64-gnu-7.1.0-rc.3.tgz#487b37ff2c521cdfb8a0832671046f3638677896"
+  integrity sha512-A+9jJhnGV0e8dPetYm5NFIkmmW78briV3ltMNqgjbHhZPF/ZCez1NgDBTCI3KEPdaEa1vV7dNnDhZHAcKiZcEQ==
+
+"@tsrs/linux-arm64-musl@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/linux-arm64-musl/-/linux-arm64-musl-7.1.0-rc.3.tgz#e73525b4f4fc4c193610afbffcf4536978723c0e"
+  integrity sha512-yZx6LYjx60/Zzsv8q6PWN+AQsmljziHKqak8Z4jqY0pzeuaBr4sy4ln4zxOg8gvlDcyoLAEhG8k2UfDRP/+Rbg==
+
+"@tsrs/linux-x64-gnu@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/linux-x64-gnu/-/linux-x64-gnu-7.1.0-rc.3.tgz#6658f3a38797ebe1ee41d5d02dd64b82cd5a5766"
+  integrity sha512-Fa607AdEY+9fCCSW1afVH1G6xCCbApKYCwFAjDQW63AbJrIs8JQpHbPHxYb2MXg5li8zkjDBqkMYTGE0wcH3yg==
+
+"@tsrs/linux-x64-musl@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/linux-x64-musl/-/linux-x64-musl-7.1.0-rc.3.tgz#3912e0694f4658ad63cb92ce325d0b93a89a7a9b"
+  integrity sha512-ffVLT9SI7EkO1j5MbvvLodDEQ6LuIH8e7sIysXUxW6TjBRPbeXJXilUm8wv1eNjhvQJgjGXB5SP8WyUl1Lnr1g==
+
+"@tsrs/win32-arm64@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/win32-arm64/-/win32-arm64-7.1.0-rc.3.tgz#bd33bb4d64f855b4b70d24335f521ec465b67ff0"
+  integrity sha512-rBT0z/mkpE/nyfi5mODMfcWU4xSInFDeQERjK0YVpRUa26x/HI0CCZ/kfL4nYnuNGQrW+4N0U+Pr5pBe1weKAw==
+
+"@tsrs/win32-x64@7.1.0-rc.3":
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/@tsrs/win32-x64/-/win32-x64-7.1.0-rc.3.tgz#432e26cbb9440ecde8862bfeadf5a7dc57d7141e"
+  integrity sha512-E8cMXl1VWfCZGW+FJO80o/QVrTLHYKtwkV4o/+AfOB7mHLghTNqbRUzO9KduVi98JnnvxqkJ6GsgbJWlA4bN0A==
 
 "@types/chai@^5.2.2":
   version "5.2.3"
@@ -890,18 +900,6 @@ oxfmt@0.82.0:
     "@oxfmt/binding-win32-ia32-msvc" "0.82.0"
     "@oxfmt/binding-win32-x64-msvc" "0.82.0"
 
-oxlint-tsgolint@7.0.2009:
-  version "7.0.2009"
-  resolved "https://registry.yarnpkg.com/oxlint-tsgolint/-/oxlint-tsgolint-7.0.2009.tgz#3ab6774875d999df0b814a8dba2b66acab6185a8"
-  integrity sha512-KlIxq6cR8+O71Q9iUyFbkFat98FPfKwXMUIYXl91sdD2Cb4vBCDzviB9Yafk9OyUmYMGpqiDegn+aaGwHYCiog==
-  optionalDependencies:
-    "@oxlint-tsgolint/darwin-arm64" "7.0.2009"
-    "@oxlint-tsgolint/darwin-x64" "7.0.2009"
-    "@oxlint-tsgolint/linux-arm64" "7.0.2009"
-    "@oxlint-tsgolint/linux-x64" "7.0.2009"
-    "@oxlint-tsgolint/win32-arm64" "7.0.2009"
-    "@oxlint-tsgolint/win32-x64" "7.0.2009"
-
 oxlint@1.97.0:
   version "1.97.0"
   resolved "https://registry.yarnpkg.com/oxlint/-/oxlint-1.97.0.tgz#8eaefb5b98e0beb59268edf2dd26f2ed7ddb68e5"
@@ -1126,6 +1124,20 @@ tslib@^2.1.0:
   version "2.8.1"
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
   integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
+
+tsrs@7.1.0-rc.3:
+  version "7.1.0-rc.3"
+  resolved "https://registry.yarnpkg.com/tsrs/-/tsrs-7.1.0-rc.3.tgz#c5612c6be3e544692f24c572739e490456e4bb0a"
+  integrity sha512-PBSkEbJ2uKCIKYRMxzC9kDyDJtnSj6aKkRNQ37YBSJg/GoCcyigQI85byvIkQYmqDuOHK0nkcClTeDdGUn87NA==
+  optionalDependencies:
+    "@tsrs/darwin-arm64" "7.1.0-rc.3"
+    "@tsrs/darwin-x64" "7.1.0-rc.3"
+    "@tsrs/linux-arm64-gnu" "7.1.0-rc.3"
+    "@tsrs/linux-arm64-musl" "7.1.0-rc.3"
+    "@tsrs/linux-x64-gnu" "7.1.0-rc.3"
+    "@tsrs/linux-x64-musl" "7.1.0-rc.3"
+    "@tsrs/win32-arm64" "7.1.0-rc.3"
+    "@tsrs/win32-x64" "7.1.0-rc.3"
 
 typescript@7.0.2:
   version "7.0.2"
