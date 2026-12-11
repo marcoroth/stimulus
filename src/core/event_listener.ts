@@ -46,8 +46,7 @@ export class EventListener implements EventListenerObject {
   handleEvent(event: Event) {
     const pendingBindings = pendingDispatch?.event === event ? pendingDispatch.bindings.get(this) : undefined
 
-    // FIXME: Determine why TS won't recognize that the extended event has immediatePropagationStopped
-    const extendedEvent = extendEvent(event) as any
+    const extendedEvent = extendEvent(event)
     const bindings = pendingBindings ? sortBindings([...this.unorderedBindings, ...pendingBindings]) : this.bindings
     for (const binding of bindings) {
       if (extendedEvent.immediatePropagationStopped) {
@@ -71,9 +70,11 @@ function sortBindings(bindings: Binding[]) {
   return bindings.sort((left, right) => left.index - right.index)
 }
 
-function extendEvent(event: Event) {
+type ExtendedEvent = Event & { immediatePropagationStopped: boolean }
+
+function extendEvent(event: Event): ExtendedEvent {
   if ("immediatePropagationStopped" in event) {
-    return event
+    return event as ExtendedEvent
   } else {
     const { stopImmediatePropagation } = event
     return Object.assign(event, {

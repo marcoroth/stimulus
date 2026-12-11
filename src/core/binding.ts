@@ -43,7 +43,7 @@ export class Binding {
 
   get method(): Function {
     const { controller, methodName } = this
-    const method = (controller as any)[methodName]
+    const method = (controller as unknown as Record<string, unknown>)[methodName]
     if (typeof method == "function") {
       return method
     }
@@ -90,8 +90,8 @@ export class Binding {
       const result = this.method.call(this.controller, event)
       promiseForResult(result)?.catch((error) => this.handleActionError(error, event))
       this.context.logDebugActivity(this.methodName, { event, target, currentTarget, action: this.methodName })
-    } catch (error: any) {
-      this.handleActionError(error, event)
+    } catch (error) {
+      this.handleActionError(error as Error, event)
     }
   }
 

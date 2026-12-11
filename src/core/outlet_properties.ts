@@ -5,7 +5,7 @@ import { capitalize, namespaceCamelize } from "./string_helpers"
 
 export function OutletPropertiesBlessing<T>(constructor: Constructor<T>) {
   const outlets = readInheritableStaticArrayValues(constructor, "outlets")
-  return outlets.reduce((properties: any, outletDefinition: any) => {
+  return outlets.reduce((properties, outletDefinition) => {
     return Object.assign(properties, propertiesForOutletDefinition(outletDefinition))
   }, {} as PropertyDescriptorMap)
 }

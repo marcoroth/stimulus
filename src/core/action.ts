@@ -95,6 +95,7 @@ export class Action {
   }
 
   get params() {
+    // oxlint-disable-next-line typescript/no-explicit-any -- becomes the public `ActionEvent.params`
     const params: { [key: string]: any } = {}
     const pattern = new RegExp(`^data-${this.identifier}-(.+)-param$`, "i")
 
@@ -144,7 +145,7 @@ function error(message: string): never {
   throw new Error(message)
 }
 
-function typecast(value: any): any {
+function typecast(value: string): unknown {
   try {
     return JSON.parse(value)
   } catch (o_O) {
