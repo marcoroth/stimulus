@@ -111,16 +111,17 @@ export class Dispatcher implements BindingObserverDelegate {
     return eventListenerMap
   }
 
-  private cacheKey(eventName: string, eventOptions: any): string {
+  private cacheKey(eventName: string, eventOptions: AddEventListenerOptions): string {
+    const options = eventOptions as Record<string, unknown>
     // Include the length so colons in the event name cannot be mistaken for option separators.
     const parts = [eventName.length, eventName]
     // A once listener is removed after its first call, so it must not be shared with other options
-    const keys = eventOptions.once ? Object.keys(eventOptions).sort() : nativeActionDescriptors
+    const keys = options.once ? Object.keys(options).sort() : nativeActionDescriptors
 
     keys
-      .filter((key) => key in eventOptions)
+      .filter((key) => key in options)
       .forEach((key) => {
-        parts.push(`${eventOptions[key] ? "" : "!"}${key}`)
+        parts.push(`${options[key] ? "" : "!"}${key}`)
       })
     return parts.join(":")
   }

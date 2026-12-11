@@ -14,7 +14,7 @@ export function readInheritableStaticObjectPairs<T, U>(constructor: Constructor<
   const ancestors = getAncestorsForConstructor(constructor)
   return ancestors.reduce(
     (pairs, constructor) => {
-      pairs.push(...(getOwnStaticObjectPairs(constructor, propertyName) as any))
+      pairs.push(...getOwnStaticObjectPairs<unknown, U>(constructor, propertyName))
       return pairs
     },
     [] as [string, U][]
@@ -22,7 +22,7 @@ export function readInheritableStaticObjectPairs<T, U>(constructor: Constructor<
 }
 
 function getAncestorsForConstructor<T>(constructor: Constructor<T>) {
-  const ancestors: Constructor<any>[] = []
+  const ancestors: Constructor<unknown>[] = []
   while (constructor) {
     ancestors.push(constructor)
     constructor = Object.getPrototypeOf(constructor)
@@ -31,11 +31,11 @@ function getAncestorsForConstructor<T>(constructor: Constructor<T>) {
 }
 
 function getOwnStaticArrayValues<T>(constructor: Constructor<T>, propertyName: string) {
-  const definition = (constructor as any)[propertyName]
+  const definition = (constructor as unknown as Record<string, unknown>)[propertyName]
   return Array.isArray(definition) ? definition : []
 }
 
 function getOwnStaticObjectPairs<T, U>(constructor: Constructor<T>, propertyName: string) {
-  const definition = (constructor as any)[propertyName]
+  const definition = (constructor as unknown as Record<string, Record<string, U> | undefined>)[propertyName]
   return definition ? Object.keys(definition).map((key) => [key, definition[key]] as [string, U]) : []
 }

@@ -5,6 +5,7 @@ import { Module } from "./module"
 import { Multimap } from "../multimap"
 import { Scope } from "./scope"
 import { ScopeObserver, ScopeObserverDelegate } from "./scope_observer"
+import type { Controller } from "./controller"
 
 export class Router implements ScopeObserverDelegate {
   readonly application: Application
@@ -55,7 +56,7 @@ export class Router implements ScopeObserverDelegate {
     this.unloadIdentifier(definition.identifier)
     const module = new Module(this.application, definition)
     this.connectModule(module)
-    const afterLoad = (definition.controllerConstructor as any).afterLoad
+    const afterLoad = (definition.controllerConstructor as unknown as Partial<typeof Controller>).afterLoad
     if (afterLoad) {
       afterLoad.call(definition.controllerConstructor, definition.identifier, this.application)
     }
@@ -87,7 +88,7 @@ export class Router implements ScopeObserverDelegate {
 
   // Error handler delegate
 
-  handleError(error: Error, message: string, detail: any) {
+  handleError(error: Error, message: string, detail: object) {
     this.application.handleError(error, message, detail)
   }
 

@@ -7,16 +7,18 @@ import { capitalize } from "./string_helpers"
 
 export class ValueObserver implements StringMapObserverDelegate {
   readonly context: Context
-  readonly receiver: any
+  readonly receiver: Record<string, unknown>
   private stringMapObserver: StringMapObserver
   private valueDescriptorMap: ValueDescriptorMap
   private lowercaseValueDescriptorMap?: ValueDescriptorMap
 
-  constructor(context: Context, receiver: any) {
+  constructor(context: Context, receiver: object) {
     this.context = context
-    this.receiver = receiver
+    this.receiver = receiver as Record<string, unknown>
     this.stringMapObserver = new StringMapObserver(this.element, this)
-    this.valueDescriptorMap = (this.controller as any).valueDescriptorMap
+    this.valueDescriptorMap = (
+      this.controller as unknown as { valueDescriptorMap: ValueDescriptorMap }
+    ).valueDescriptorMap
 
     for (const attributeName of Object.keys(this.valueDescriptorMap)) {
       const lowercaseName = lowercaseASCII(attributeName)
@@ -96,7 +98,7 @@ export class ValueObserver implements StringMapObserverDelegate {
       if (typeof changedMethod == "function") {
         const descriptor = this.valueDescriptorNameMap[name]
         const value = descriptor.reader(rawValue)
-        let oldValue = rawOldValue
+        let oldValue: unknown = rawOldValue
 
         if (rawOldValue) {
           oldValue = descriptor.reader(rawOldValue)
@@ -105,8 +107,8 @@ export class ValueObserver implements StringMapObserverDelegate {
         const result = changedMethod.call(this.receiver, value, oldValue)
         promiseForResult(result)?.catch((error) => this.handleChangedCallbackError(error, name))
       }
-    } catch (error: any) {
-      this.handleChangedCallbackError(error, name)
+    } catch (error) {
+      this.handleChangedCallbackError(error as Error, name)
     }
   }
 

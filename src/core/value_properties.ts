@@ -76,7 +76,7 @@ export type ValueDefinitionPair = [string, ValueTypeDefinition]
 
 export type ValueTypeConstant = typeof Array | typeof Boolean | typeof Number | typeof Object | typeof String
 
-export type ValueTypeDefault = Array<any> | boolean | number | Object | string
+export type ValueTypeDefault = Array<unknown> | boolean | number | Object | string
 
 export type ValueTypeObject = Partial<{ type: ValueTypeConstant; default: ValueTypeDefault }>
 
@@ -236,10 +236,10 @@ const defaultValuesByType = {
   string: "",
 }
 
-type Reader = (value: string) => any
+type Reader = (value: string) => unknown
 
 const readers: { [type: string]: Reader } = {
-  array(value: string): any[] {
+  array(value: string): unknown[] {
     const array = JSON.parse(value)
     if (!Array.isArray(array)) {
       throw new TypeError(
@@ -272,7 +272,7 @@ const readers: { [type: string]: Reader } = {
   },
 }
 
-type Writer = (value: any) => string
+type Writer = (value: unknown) => string
 
 const writers: { [type: string]: Writer } = {
   default: writeString,
@@ -280,10 +280,10 @@ const writers: { [type: string]: Writer } = {
   object: writeJSON,
 }
 
-function writeJSON(value: any) {
+function writeJSON(value: unknown) {
   return JSON.stringify(value)
 }
 
-function writeString(value: any) {
+function writeString(value: unknown) {
   return `${value}`
 }

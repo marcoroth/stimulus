@@ -58,7 +58,7 @@ export class Application implements ErrorHandler {
   load(head: Definition | Definition[], ...rest: Definition[]) {
     const definitions = Array.isArray(head) ? head : [head, ...rest]
     definitions.forEach((definition) => {
-      if ((definition.controllerConstructor as any).shouldLoad) {
+      if ((definition.controllerConstructor as unknown as typeof Controller).shouldLoad) {
         this.warnAboutOverriddenReservedProperties(definition)
         this.router.loadDefinition(definition)
       }

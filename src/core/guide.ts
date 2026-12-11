@@ -2,13 +2,13 @@ import { Logger } from "./logger"
 
 export class Guide {
   readonly logger: Logger
-  readonly warnedKeysByObject: WeakMap<any, Set<string>> = new WeakMap()
+  readonly warnedKeysByObject: WeakMap<object, Set<string>> = new WeakMap()
 
   constructor(logger: Logger) {
     this.logger = logger
   }
 
-  warn(object: any, key: string, message: string) {
+  warn(object: object, key: string, message: string) {
     let warnedKeys: Set<string> | undefined = this.warnedKeysByObject.get(object)
 
     if (!warnedKeys) {

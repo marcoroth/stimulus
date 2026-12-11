@@ -30,7 +30,7 @@ function getBlessedProperties<T>(constructor: Constructor<T>) {
   }, {} as PropertyDescriptorMap)
 }
 
-function getShadowProperties(prototype: any, properties: PropertyDescriptorMap) {
+function getShadowProperties(prototype: object, properties: PropertyDescriptorMap) {
   return getOwnKeys(properties).reduce((shadowProperties, key) => {
     const descriptor = getShadowedDescriptor(prototype, properties, key)
     if (descriptor) {
@@ -40,7 +40,7 @@ function getShadowProperties(prototype: any, properties: PropertyDescriptorMap) 
   }, {} as PropertyDescriptorMap)
 }
 
-function getShadowedDescriptor(prototype: any, properties: PropertyDescriptorMap, key: string | symbol) {
+function getShadowedDescriptor(prototype: object, properties: PropertyDescriptorMap, key: string | symbol) {
   const shadowingDescriptor = Object.getOwnPropertyDescriptor(prototype, key)
   const shadowedByValue = shadowingDescriptor && "value" in shadowingDescriptor
   if (!shadowedByValue) {
@@ -55,13 +55,14 @@ function getShadowedDescriptor(prototype: any, properties: PropertyDescriptorMap
 
 const getOwnKeys = (() => {
   if (typeof Object.getOwnPropertySymbols == "function") {
-    return (object: any) => [...Object.getOwnPropertyNames(object), ...Object.getOwnPropertySymbols(object)]
+    return (object: object) => [...Object.getOwnPropertyNames(object), ...Object.getOwnPropertySymbols(object)]
   } else {
     return Object.getOwnPropertyNames
   }
 })()
 
 const extend = (() => {
+  // oxlint-disable-next-line typescript/no-explicit-any -- mixins need a base constructor that returns `any`
   function extendWithReflect<T extends Constructor<any>>(constructor: T): T {
     function extended() {
       return Reflect.construct(constructor, arguments, new.target)
@@ -72,9 +73,11 @@ const extend = (() => {
     })
 
     Reflect.setPrototypeOf(extended, constructor)
-    return extended as any
+    return extended as unknown as T
   }
 
+  // Feature detection for Reflect-based class extension: builds a constructor and prototype by hand
+  /* oxlint-disable typescript/no-explicit-any */
   function testReflectExtension() {
     const a = function (this: any) {
       this.a.call(this)
@@ -83,11 +86,13 @@ const extend = (() => {
     b.prototype.a = function () {}
     return new b()
   }
+  /* oxlint-enable typescript/no-explicit-any */
 
   try {
     testReflectExtension()
     return extendWithReflect
-  } catch (error: any) {
+  } catch (error) {
+    // oxlint-disable-next-line typescript/no-explicit-any -- mixins need a base constructor that returns `any`
     return <T extends Constructor<any>>(constructor: T) => class extended extends constructor {}
   }
 })()

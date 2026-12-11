@@ -32,8 +32,7 @@ export class EventListener implements EventListenerObject {
   }
 
   handleEvent(event: Event) {
-    // FIXME: Determine why TS won't recognize that the extended event has immediatePropagationStopped
-    const extendedEvent = extendEvent(event) as any
+    const extendedEvent = extendEvent(event)
     for (const binding of this.bindings) {
       if (extendedEvent.immediatePropagationStopped) {
         break
@@ -56,9 +55,11 @@ export class EventListener implements EventListenerObject {
   }
 }
 
-function extendEvent(event: Event) {
+type ExtendedEvent = Event & { immediatePropagationStopped: boolean }
+
+function extendEvent(event: Event): ExtendedEvent {
   if ("immediatePropagationStopped" in event) {
-    return event
+    return event as ExtendedEvent
   } else {
     const { stopImmediatePropagation } = event
     return Object.assign(event, {

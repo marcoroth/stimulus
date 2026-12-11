@@ -33,8 +33,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
       const result = this.controller.initialize()
       promiseForResult(result)?.catch((error) => this.handleError(error, "initializing controller"))
       this.logDebugActivity("initialize")
-    } catch (error: any) {
-      this.handleError(error, "initializing controller")
+    } catch (error) {
+      this.handleError(error as Error, "initializing controller")
     }
   }
 
@@ -48,8 +48,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
       const result = this.controller.connect()
       promiseForResult(result)?.catch((error) => this.handleError(error, "connecting controller"))
       this.logDebugActivity("connect")
-    } catch (error: any) {
-      this.handleError(error, "connecting controller")
+    } catch (error) {
+      this.handleError(error as Error, "connecting controller")
     }
   }
 
@@ -62,8 +62,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
       const result = this.controller.disconnect()
       promiseForResult(result)?.catch((error) => this.handleError(error, "disconnecting controller"))
       this.logDebugActivity("disconnect")
-    } catch (error: any) {
-      this.handleError(error, "disconnecting controller")
+    } catch (error) {
+      this.handleError(error as Error, "disconnecting controller")
     }
 
     this.outletObserver.stop()
@@ -134,8 +134,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
 
   // Private
 
-  invokeControllerMethod(methodName: string, ...args: any[]) {
-    const controller: any = this.controller
+  invokeControllerMethod(methodName: string, ...args: unknown[]) {
+    const controller = this.controller as unknown as Record<string, unknown>
 
     try {
       const method = controller[methodName]
@@ -143,8 +143,8 @@ export class Context implements ErrorHandler, TargetObserverDelegate, OutletObse
         const result = Reflect.apply(method, controller, args)
         promiseForResult(result)?.catch((error) => this.handleError(error, `invoking "${methodName}"`))
       }
-    } catch (error: any) {
-      this.handleError(error, `invoking "${methodName}"`)
+    } catch (error) {
+      this.handleError(error as Error, `invoking "${methodName}"`)
     }
   }
 }

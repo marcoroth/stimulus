@@ -33,7 +33,7 @@ export const defaultSchema: Schema = {
   },
 }
 
-function objectFromEntries(array: [string, any][]): object {
+function objectFromEntries(array: [string, string][]): object {
   // polyfill
   return array.reduce((memo, [k, v]) => ({ ...memo, [k]: v }), {})
 }

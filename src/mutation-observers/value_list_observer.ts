@@ -88,8 +88,8 @@ export class ValueListObserver<T> implements TokenListObserverDelegate {
     try {
       const value = this.delegate.parseValueForToken(token)
       return { value }
-    } catch (error: any) {
-      return { error }
+    } catch (error) {
+      return { error: error as Error }
     }
   }
 }
